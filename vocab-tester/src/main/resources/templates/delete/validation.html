@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>算法验证</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-5"><i class="bi bi-clipboard-data"></i> 算法验证结果</h1>
+        <a href="/static" class="btn btn-outline-primary">
+            <i class="bi bi-house-door"></i> 返回首页
+        </a>
+    </div>
+
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0"><i class="bi bi-graph-up-arrow"></i> 与业内产品对比</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="comparison-chart mb-4">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="accuracy-result p-4 mb-4 text-center">
+                        <h4>平均误差率</h4>
+                        <div class="display-3 fw-bold"
+                             th:classappend="${validationResult.avgErrorPercentage < 5} ? 'text-success' :
+                                 (${validationResult.avgErrorPercentage < 10} ? 'text-warning' : 'text-danger')"
+                             th:text="${#numbers.formatDecimal(validationResult.avgErrorPercentage, 1, 1)} + '%'">
+                        </div>
+                        <p class="mt-2">与testyourvocab.com对比结果</p>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h5><i class="bi bi-info-circle"></i> 验证方法说明</h5>
+                        <p class="mb-0">通过Selenium自动化测试工具，模拟用户在testyourvocab.com进行测试，将结果与本系统算法结果进行对比。共进行了10组对比测试。</p>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mt-4 mb-3">详细测试数据</h4>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>测试编号</th>
+                        <th>常用词认识数</th>
+                        <th>非常用词认识数</th>
+                        <th>本系统估算</th>
+                        <th>外部系统估算</th>
+                        <th>误差率</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item, iterStat : ${validationResult.comparisons}">
+                        <td th:text="${iterStat.count}"></td>
+                        <td th:text="${item.commonKnown()}"></td>
+                        <td th:text="${item.uncommonKnown()}"></td>
+                        <td th:text="${#numbers.formatInteger(item.ourEstimate(), 1, 'COMMA')}"></td>
+                        <td th:text="${#numbers.formatInteger(item.externalEstimate(), 1, 'COMMA')}"></td>
+                        <td th:text="${#numbers.formatDecimal(
+                                    Math.abs(item.ourEstimate() - item.externalEstimate()) / item.externalEstimate() * 100,
+                                    1, 1)} + '%'">
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        const comparisons = [[${validationResult.comparisons}]];
+        const ourEstimates = comparisons.map(c => c.ourEstimate);
+        const externalEstimates = comparisons.map(c => c.externalEstimate);
+        const labels = comparisons.map((c, i) => `测试 ${i+1}`);
+
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: '本系统估算',
+                        data: ourEstimates,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        tension: 0.1
+                    },
+                    {
+                        label: 'testyourvocab.com',
+                        data: externalEstimates,
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        tension: 0.1
+                    }
+                ]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: '词汇量估算'
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

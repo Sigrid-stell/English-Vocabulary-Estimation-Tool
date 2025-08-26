@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>不常用词测试</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container py-4">
+    <div class="progress mb-4" style="height: 20px;">
+        <div class="progress-bar" role="progressbar" style="width: 33%;">步骤 1/3</div>
+    </div>
+
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <h2 class="mb-0"><i class="bi bi-book me-2"></i>不常用词测试</h2>
+        </div>
+        <div class="card-body">
+            <p class="lead">请勾选您认识的单词（认识的含义是：您能够准确理解该单词在句子中的意思）</p>
+
+            <form method="post" th:action="@{/test/uncommon}">
+                <div class="row word-grid">
+                    <div class="col-md-3 col-sm-4 col-6 mb-3" th:each="word : ${uncommonWords}">
+                        <div class="form-check word-card">
+                            <input class="form-check-input" type="checkbox"
+                                   th:id="${'word_' + word.id}"
+                                   th:value="${word.id}"
+                                   name="knownIds">
+                            <label class="form-check-label" th:for="${'word_' + word.id}"
+                                   th:text="${word.word}"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回首页
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        下一步 <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

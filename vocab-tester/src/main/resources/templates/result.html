@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测试结果</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container py-4">
+  <div class="progress mb-4" style="height: 20px;">
+    <div class="progress-bar" role="progressbar" style="width: 100%;">步骤 3/3</div>
+  </div>
+
+  <div class="card shadow-lg mb-4">
+    <div class="card-header bg-success text-white">
+      <h2 class="mb-0"><i class="bi bi-graph-up me-2"></i>词汇量测试结果</h2>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="vocab-result text-center p-4 mb-4">
+            <h3>您的词汇量约为</h3>
+            <div class="display-1 fw-bold text-primary" th:text="${vocabulary}">0</div>
+            <div class="h5">个英语单词</div>
+          </div>
+
+          <div class="comparison-chart mb-4">
+            <canvas id="vocabComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="level-card mb-4">
+            <h4><i class="bi bi-award me-2"></i>英语水平评估</h4>
+            <div class="progress mb-3" style="height: 30px;">
+              <div class="progress-bar" role="progressbar"
+                   th:styleappend="${vocabulary > 20000 ? 'width: 100%' :
+                                     (vocabulary > 10000 ? 'width: 80%' :
+                                     (vocabulary > 6000 ? 'width: 60%' :
+                                     (vocabulary > 3000 ? 'width: 40%' : 'width: 20%')))}">
+              </div>
+            </div>
+            <div class="level-description">
+              <p th:if="${vocabulary} < 3000" class="text-center">
+                基础水平 (Beginner)
+              </p>
+              <p th:if="${vocabulary} >= 3000 and ${vocabulary} < 6000" class="text-center">
+                中级水平 (Intermediate)
+              </p>
+              <p th:if="${vocabulary} >= 6000 and ${vocabulary} < 10000" class="text-center">
+                中高级水平 (Upper-Intermediate)
+              </p>
+              <p th:if="${vocabulary} >= 10000 and ${vocabulary} < 20000" class="text-center">
+                高级水平 (Advanced)
+              </p>
+              <p th:if="${vocabulary} >= 20000" class="text-center">
+                专业水平 (Professional)
+              </p>
+            </div>
+          </div>
+
+          <div class="recommendation-card">
+            <h4><i class="bi bi-lightbulb me-2"></i>学习建议</h4>
+            <ul>
+              <li th:if="${vocabulary} < 3000">重点学习高频词汇，掌握日常交流用语</li>
+              <li th:if="${vocabulary} >= 3000 and ${vocabulary} < 6000">扩展专业领域词汇，提高阅读理解能力</li>
+              <li th:if="${vocabulary} >= 6000 and ${vocabulary} < 10000">加强学术词汇积累，提升写作表达能力</li>
+              <li th:if="${vocabulary} >= 10000">关注专业术语和习惯用语，达到母语水平</li>
+              <li>每天坚持阅读英文文章30分钟</li>
+              <li>使用记忆软件定期复习生词</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="/test/common" class="btn btn-primary me-2">
+          <i class="bi bi-arrow-repeat"></i> 重新测试
+        </a>
+        <!--<a href="/validation" class="btn btn-outline-primary">
+          <i class="bi bi-clipboard-data"></i> 查看算法验证
+        </a>-->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('vocabComparisonChart').getContext('2d');
+    const vocab = parseInt([[${vocabulary}]]);
+
+    const levels = [
+      {label: '日常交流', value: 3000},
+      {label: '大学四级', value: 4500},
+      {label: '大学六级', value: 6000},
+      {label: '专业八级', value: 13000},
+      {label: '母语水平', value: 20000}
+    ];
+
+    const labels = levels.map(l => l.label);
+    const values = levels.map(l => l.value);
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '参考词汇量',
+          data: values,
+          backgroundColor: 'rgba(54, 162, 235, 0.5)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 1
+        }, {
+          label: '您的词汇量',
+          data: [vocab, vocab, vocab, vocab, vocab],
+          type: 'line',
+          borderColor: 'rgba(255, 99, 132, 1)',
+          borderWidth: 2,
+          fill: false
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: '词汇量'
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
